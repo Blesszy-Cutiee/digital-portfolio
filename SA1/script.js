@@ -23,29 +23,29 @@ const featuredSeminar = {
   docFiles: [
     {
       type: "image",
-      url: "Documentation/Doc9_1.jpg",
+      url: "Documentation/Doc9.jpeg",
       name: "Opening Program & Registration"
     },
     {
       type: "image",
-      url: "Documentation/Doc9_2.jpg",
+      url: "Documentation/Doc10.jpeg",
       name: "Session 1 - Mr. Jeremy Zion L. Jamer"
     },
     {
       type: "image",
-      url: "Documentation/Doc9_3.jpg",
+      url: "Documentation/Doc11.jpeg",
       name: "Session 2 - Mr. Jemuel M. Lupo"
     },
     {
       type: "image",
-      url: "Documentation/Doc9_4.jpg",
+      url: "Documentation/Doc12.jpeg",
       name: "Awarding & Closing Photo Documentation"
     }
   ],
   narrative: "I participated in and helped organize the full-day seminar 'Future-Ready IT: Building Careers, Skills, and Opportunities in the Age of AI' held on October 23, 2026, at Partido State University. In the morning session, Mr. Jeremy Zion L. Jamer emphasized that while AI is reshaping the IT landscape, professionals who pair strong technical foundations, human communication skills, and structured AI workflows will lead the industry. In the afternoon, PSU alumnus and Core AI Tech Solutions CTO Mr. Jemuel M. Lupo shared practical guidance on post-graduation career paths—covering corporate employment, freelancing, entrepreneurship, portfolio building, and navigating client credibility.",
   takeaways: [
     "Understood how AI augments rather than replaces IT professionals, making continuous learning, structured prompting workflows, and ethical AI usage essential competitive advantages.",
-    "Explored diverse IT career pathways beyond coding—including employment, freelancing, and tech startups—while learning how to build strong portfolios and evaluate legitimate clients.",
+    "Explored diverse IT career pathways beyond coding including employment, freelancing, and tech startups while learning how to build strong portfolios and evaluate legitimate clients.",
     "Applied hands-on event coordination, registration, technical setup, and documentation skills alongside BSIT 4B classmates to successfully execute an 8-hour academic seminar."
   ],
   speakers: [
