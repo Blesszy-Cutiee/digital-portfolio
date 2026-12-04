@@ -9,7 +9,53 @@ const defaultProfile = {
   image: "Profile/joy.png"
 };
 
-// 7 Certificates + 1 Badge (Total 8 entries with Attendance Proof screenshots)
+// SPECIAL FEATURED SEMINAR (8 Hours, 2 Speakers, 4 Documentations)
+const featuredSeminar = {
+  id: "special-1",
+  isFeatured: true,
+  type: "Certificate",
+  title: "Future-Ready IT: Building Careers, Skills, and Opportunities in the Age of AI",
+  provider: "Partido State University – BSIT 4B (Geology Room 9-10)",
+  category: "AI in Practice",
+  date: "2026-10-23",
+  hours: 8,
+  certImg: "Certificates/cert8.jpg",
+  docFiles: [
+    {
+      type: "image",
+      url: "Documentation/Doc9_1.jpg",
+      name: "Opening Program & Registration"
+    },
+    {
+      type: "image",
+      url: "Documentation/Doc9_2.jpg",
+      name: "Session 1 - Mr. Jeremy Zion L. Jamer"
+    },
+    {
+      type: "image",
+      url: "Documentation/Doc9_3.jpg",
+      name: "Session 2 - Mr. Jemuel M. Lupo"
+    },
+    {
+      type: "image",
+      url: "Documentation/Doc9_4.jpg",
+      name: "Awarding & Closing Photo Documentation"
+    }
+  ],
+  narrative: "I participated in and helped organize the full-day seminar 'Future-Ready IT: Building Careers, Skills, and Opportunities in the Age of AI' held on October 23, 2026, at Partido State University. In the morning session, Mr. Jeremy Zion L. Jamer emphasized that while AI is reshaping the IT landscape, professionals who pair strong technical foundations, human communication skills, and structured AI workflows will lead the industry. In the afternoon, PSU alumnus and Core AI Tech Solutions CTO Mr. Jemuel M. Lupo shared practical guidance on post-graduation career paths—covering corporate employment, freelancing, entrepreneurship, portfolio building, and navigating client credibility.",
+  takeaways: [
+    "Understood how AI augments rather than replaces IT professionals, making continuous learning, structured prompting workflows, and ethical AI usage essential competitive advantages.",
+    "Explored diverse IT career pathways beyond coding—including employment, freelancing, and tech startups—while learning how to build strong portfolios and evaluate legitimate clients.",
+    "Applied hands-on event coordination, registration, technical setup, and documentation skills alongside BSIT 4B classmates to successfully execute an 8-hour academic seminar."
+  ],
+  speakers: [
+    "Mr. Jeremy Zion L. Jamer (Emerging Technologies & AI)",
+    "Mr. Jemuel M. Lupo (CTO, Core AI Tech Solutions)"
+  ],
+  skills: ["8-Hour Intensive", "AI Workflows", "IT Career Strategy", "Portfolio Building"]
+};
+
+// 7 Regular Certificates + 1 Badge
 const defaultSeminars = [
   {
     id: "1",
@@ -149,7 +195,7 @@ const defaultSeminars = [
     title: "Startup Awareness Webinar: Startup Business and Innovation - Spot the Gap, Build System",
     provider: "DICT Region VIII and ICT Industry Development Bureu",
     category: "Tech Startups",
-    date: "2026-09-2",
+    date: "2026-09-02",
     hours: 3,
     certImg: "Certificates/cert7.jpg",
     docFile: {
@@ -172,14 +218,14 @@ const defaultSeminars = [
     provider: "Cyber Security Webinar Introduction to AI in Azure",
     category: "Badge Achievement",
     date: "2026-08-14",
-    hours: 18,
+    hours: 0,
     certImg: "Certificates/badge.png",
     docFile: {
       type: "image",
       url: "Documentation/Doc8.jpg",
       name: "Badge_Verification_Proof_Screenshot.jpg"
     },
-    narrative:  `I attended the webinar of BlackStride Cyber's "Introduction to AI in Azure (AI-901)" live webinar on cloud infrastructure and AI workloads. We learned about the structure of Microsoft Azure, cloud tenants, Entra ID, resource groups, and security boundaries. We saw how cloud infrastructure supports the development of on-demand, secure production-ready AI models with Microsoft Foundry and other tools.`,
+    narrative: `I attended the webinar of BlackStride Cyber's "Introduction to AI in Azure (AI-901)" live webinar on cloud infrastructure and AI workloads. We learned about the structure of Microsoft Azure, cloud tenants, Entra ID, resource groups, and security boundaries. We saw how cloud infrastructure supports the development of on-demand, secure production-ready AI models with Microsoft Foundry and other tools.`,
     takeaways: [
       "Grasped fundamental Azure architecture, including tenant structures, identity governance, subscriptions, and resource groups.",
       "Explored diverse Azure AI workloads spanning generative agents, computer vision, natural language processing, and speech recognition.",
@@ -194,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadProfile();
   loadSeminars();
   setupEventListeners();
+  renderFeaturedSeminar();
   renderCategories();
   renderSeminars();
   checkUrlHash();
@@ -240,16 +287,9 @@ function saveProfile(e) {
 }
 
 function loadSeminars() {
-  // 1. Reset array to defaultSeminars
   activeSeminars = [...defaultSeminars];
   localStorage.setItem("certifolio_seminars", JSON.stringify(activeSeminars));
-  
-  // 2. Update stat cards
   updateStats();
-
-  // 3. Re-render category filter pills and seminar cards on screen
-  if (typeof renderCategories === "function") renderCategories();
-  if (typeof renderSeminars === "function") renderSeminars();
 }
 
 function updateStats() {
@@ -258,12 +298,104 @@ function updateStats() {
   const statCerts = document.getElementById("statCerts");
   const statBadges = document.getElementById("statBadges");
 
-  if (statSeminars) statSeminars.textContent = "7";
-  if (statHours) statHours.textContent = "17 hrs";
-  if (statCerts) statCerts.textContent = "7";
-  if (statBadges) statBadges.textContent = "1";
+  // Combine featured special seminar + regular entries (9 total items)
+  const allItems = [featuredSeminar, ...activeSeminars];
+  const totalCount = allItems.length;
+  const badgeCount = allItems.filter(item => item.type === "Badge").length;
+  const totalHours = allItems.reduce((sum, item) => sum + (Number(item.hours) || 0), 0);
+
+  if (statSeminars) statSeminars.textContent = totalCount;
+  if (statHours) statHours.textContent = `${totalHours} hrs`;
+  if (statCerts) statCerts.textContent = totalCount;
+  if (statBadges) statBadges.textContent = badgeCount;
 }
 
+function renderFeaturedSeminar() {
+  const container = document.getElementById("featuredSeminarContainer");
+  if (!container || !featuredSeminar) return;
+
+  const docCount = (featuredSeminar.docFiles || []).length;
+  const docsHtml = (featuredSeminar.docFiles || []).map((doc, index) => `
+    <div class="featured-doc-thumb" onclick="openLightbox('${doc.url}')" title="Click to preview ${doc.name}">
+      <img src="${doc.url}" alt="${doc.name}" />
+      <span class="featured-doc-caption">📎 Proof ${index + 1}: ${doc.name}</span>
+    </div>
+  `).join("");
+
+  const speakersHtml = (featuredSeminar.speakers || []).map(sp => `
+    <span class="speaker-chip">🎙️ ${sp}</span>
+  `).join("");
+
+  const takeawaysHtml = (featuredSeminar.takeaways || []).map(t => `
+    <li>${t}</li>
+  `).join("");
+
+  const skillsHtml = (featuredSeminar.skills || []).map(sk => `
+    <span class="tag">${sk}</span>
+  `).join("");
+
+  container.innerHTML = `
+    <article class="featured-card" id="seminar-card-${featuredSeminar.id}">
+      <div class="featured-media-col">
+        <div class="featured-cert-box" onclick="openLightbox('${featuredSeminar.certImg}')" title="Click to view full certificate">
+          <img src="${featuredSeminar.certImg}" alt="${featuredSeminar.title}" />
+          <span class="featured-zoom-hint">🔍 View Full Certificate</span>
+        </div>
+
+        <div class="featured-docs-block">
+          <div class="featured-docs-label">
+            <span>📂 Seminar Documentation (${docCount} Attachments)</span>
+            <span>Click to zoom</span>
+          </div>
+          <div class="featured-docs-grid">
+            ${docsHtml}
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-info-col">
+        <div>
+          <div class="featured-meta-top" style="margin-bottom:0.75rem;">
+            <span class="featured-pill-primary">📜 SPECIAL CERTIFICATE</span>
+            <span class="featured-pill-secondary">${featuredSeminar.category}</span>
+            <span class="featured-pill-secondary">⏱️ ${featuredSeminar.hours} Hours</span>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">📅 ${featuredSeminar.date}</span>
+          </div>
+
+          <h3 class="featured-title" style="margin-bottom:0.35rem;">${featuredSeminar.title}</h3>
+          <p class="featured-provider">🏢 ${featuredSeminar.provider}</p>
+        </div>
+
+        <div class="featured-speakers-box">
+          <p class="featured-speakers-title">Featured Speakers (2)</p>
+          <div class="featured-speakers-list">
+            ${speakersHtml}
+          </div>
+        </div>
+
+        <p class="featured-narrative">${featuredSeminar.narrative}</p>
+
+        ${takeawaysHtml ? `
+          <div class="featured-takeaways">
+            <h4>Key Highlights & Takeaways</h4>
+            <ul>${takeawaysHtml}</ul>
+          </div>
+        ` : ""}
+
+        <div class="tags-container">${skillsHtml}</div>
+
+        <div class="featured-actions">
+          <button class="btn btn-primary" onclick="openDetailModal('${featuredSeminar.id}')">
+            📋 Open Full View & Print
+          </button>
+          <button class="btn btn-outline" onclick="copySeminarLink('${featuredSeminar.id}')">
+            🔗 Copy Direct Link
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
 
 function renderCategories() {
   const categories = ["All", "Trends and Innovation", "Cyber Security in IT", "AI in Practice", "Cloud Computing", "Tech Startups", "Badge Achievement"];
@@ -317,7 +449,6 @@ function renderSeminars() {
       card.className = `card ${isSelected ? "selected-highlight" : ""}`;
       card.id = `seminar-card-${s.id}`;
       
-      // Select card on click with highlight
       card.onclick = (e) => {
         if (e.target.tagName !== "BUTTON" && !e.target.classList.contains("btn")) {
           selectCardHighlight(s.id);
@@ -358,7 +489,7 @@ function selectCardHighlight(id) {
   selectedSeminarId = id;
   document.querySelectorAll(".card").forEach(c => c.classList.remove("selected-highlight"));
   const targetCard = document.getElementById(`seminar-card-${id}`);
-  if (targetCard) {
+  if (targetCard && targetCard.classList.contains("card")) {
     targetCard.classList.add("selected-highlight");
   }
 }
@@ -422,7 +553,9 @@ function handleAddSeminar(e) {
 }
 
 function openDetailModal(id) {
-  const item = activeSeminars.find(s => s.id === id);
+  const item = (id === featuredSeminar.id)
+    ? featuredSeminar
+    : activeSeminars.find(s => s.id === id);
   if (!item) return;
 
   selectCardHighlight(id);
@@ -434,12 +567,27 @@ function openDetailModal(id) {
   const isBadge = item.type === "Badge";
   badgeContainer.innerHTML = `
     <span class="badge-tag" style="position:static;">${item.category}</span>
-    <span class="type-badge ${isBadge ? "badge-item" : ""}" style="position:static; margin-left:6px;">${isBadge ? "🎖️ BADGE" : "📜 CERTIFICATE"}</span>
+    <span class="type-badge ${isBadge ? "badge-item" : ""}" style="position:static; margin-left:6px;">${item.isFeatured ? "★ SPECIAL CERTIFICATE" : (isBadge ? "🎖️ BADGE" : "📜 CERTIFICATE")}</span>
     <span style="font-size:0.85rem; color:var(--text-muted); margin-left:10px;">${item.date}</span>
   `;
 
+  // Support either multiple docFiles (featured seminar) or single docFile (regular seminars)
   let docSectionHtml = "";
-  if (item.docFile) {
+  if (item.docFiles && item.docFiles.length > 0) {
+    docSectionHtml = `
+      <div class="doc-box">
+        <p class="doc-box-title">📎 Attendance & Seminar Documentation (${item.docFiles.length} Files)</p>
+        <div class="doc-grid-modal">
+          ${item.docFiles.map(df => `
+            <div>
+              <img src="${df.url}" style="height:180px; width:100%; object-fit:cover; border-radius:var(--radius-sm); cursor:pointer; border:1px solid var(--border-color);" onclick="openLightbox('${df.url}')" title="Click to view fullscreen proof photo" />
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">${df.name}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  } else if (item.docFile) {
     if (item.docFile.type === "image") {
       docSectionHtml = `
         <div class="doc-box">
@@ -458,6 +606,14 @@ function openDetailModal(id) {
         </div>
       `;
     }
+  }
+
+  // Format single speaker or multiple speakers
+  let speakerHtml = "";
+  if (item.speakers && item.speakers.length > 0) {
+    speakerHtml = `<p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;"><strong>Key Speakers / Facilitators:</strong> ${item.speakers.join(" &bull; ")}</p>`;
+  } else if (item.speaker) {
+    speakerHtml = `<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;"><strong>Key Speaker / Facilitator:</strong> ${item.speaker}</p>`;
   }
 
   detailContent.innerHTML = `
@@ -482,14 +638,14 @@ function openDetailModal(id) {
       ` : ""}
     </div>
 
-    ${item.speaker ? `<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;"><strong>Key Speaker / Facilitator:</strong> ${item.speaker}</p>` : ""}
+    ${speakerHtml}
 
     <div class="tags-container" style="margin-bottom:1.5rem;">
       ${(item.skills || []).map(sk => `<span class="tag">${sk}</span>`).join("")}
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:1rem; flex-wrap:wrap; gap:0.5rem;">
-      <button class="btn btn-danger" onclick="deleteSeminar('${item.id}')">🗑️ Delete Entry</button>
+      ${item.isFeatured ? `<span></span>` : `<button class="btn btn-danger" onclick="deleteSeminar('${item.id}')">🗑️ Delete Entry</button>`}
       <div style="display:flex; gap:0.5rem;">
         <button class="btn btn-outline" onclick="copySeminarLink('${item.id}')">🔗 Copy Direct Link</button>
         <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
